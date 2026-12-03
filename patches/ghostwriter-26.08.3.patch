@@ -1,0 +1,60 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -74,7 +74,17 @@
+ )
+ 
+ set(CMARK_TESTS OFF)
++
++if(APPLE)
++    set(CMAKE_MACOSX_BUNDLE OFF)
++endif()
++
+ add_subdirectory(3rdparty/cmark-gfm EXCLUDE_FROM_ALL)
++
++if(APPLE)
++    set(CMAKE_MACOSX_BUNDLE ON)
++endif()
++
+ add_subdirectory(src)
+ 
+ if(KF${QT_MAJOR_VERSION}DocTools_FOUND)
+@@ -97,7 +107,24 @@
+ 
+ ecm_add_app_icon(ICONS_SOURCES ICONS ${ICON_FILES})
+ target_sources(ghostwriter PRIVATE ${ICONS_SOURCES})
++if(APPLE)
++    set(MACOS_ICON
++        "${CMAKE_CURRENT_SOURCE_DIR}/resources/mac/ghostwriter.icns"
++    )
+ 
++    set_source_files_properties("${MACOS_ICON}"
++        TARGET_DIRECTORY ghostwriter
++        PROPERTIES
++            MACOSX_PACKAGE_LOCATION "Resources"
++    )
++
++    target_sources(ghostwriter PRIVATE "${MACOS_ICON}")
++
++    set_target_properties(ghostwriter PROPERTIES
++        MACOSX_BUNDLE_ICON_FILE "ghostwriter.icns"
++    )
++endif()
++
+ if(BUILD_TESTING)
+    add_subdirectory(autotest)
+ endif()
+--- a/resources/mac/MacOSBundleInfo.plist.in
++++ b/resources/mac/MacOSBundleInfo.plist.in
+@@ -1,11 +1,10 @@
++<?xml version="1.0" encoding="UTF-8"?>
+ <!--
+ SPDX-FileCopyrightText: 2009-2014 Graeme Gott <graeme@gottcode.org>
+ SPDX-FileCopyrightText: 2021-2022 Megan Conkle <megan.conkle@kdemail.net>
+ 
+ SPDX-License-Identifier: GPL-3.0-or-later
+ -->
+-
+-<?xml version="1.0" encoding="UTF-8"?>
+ <!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
