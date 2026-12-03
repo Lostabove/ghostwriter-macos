@@ -1,0 +1,26 @@
+diff --git a/bin/Packager/MacBasePackager.py b/bin/Packager/MacBasePackager.py
+index adcccd92c..8afc7f3de 100644
+--- a/bin/Packager/MacBasePackager.py
++++ b/bin/Packager/MacBasePackager.py
+@@ -202,12 +202,18 @@ class MacDylibBundler(object):
+         self.checkedLibs.add(libPath)
+         return True
+ 
+-    @staticmethod
+-    def _updateLibraryReferences(fileToFix: Path, changedRefs: list) -> bool:
++    def _updateLibraryReferences(self, fileToFix: Path, changedRefs: list) -> bool:
+         args = []
++        frameworks = Path(self.appPath) / "Contents" / "Frameworks"
++        prefix = "@executable_path/../Frameworks/"
++
+         for oldRef, newRef in changedRefs:
+             if newRef is None:
+-                newRef = f"@executable_path/../Frameworks/{os.path.basename(oldRef)}"
++                newRef = prefix + os.path.basename(oldRef)
++            if newRef.startswith(prefix):
++                target = frameworks / newRef[len(prefix):]
++                relative = os.path.relpath(target, fileToFix.parent)
++                newRef = f"@loader_path/{relative}"
+             args += ["-change", oldRef, newRef]
+         with utils.makeTemporaryWritable(fileToFix):
+             if not utils.system(
